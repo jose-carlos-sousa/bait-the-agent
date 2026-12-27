@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ede8dc" />
+    <meta
+      name="description"
+      content="BAIT is a game of forbidden words. Six AI agents, six words they are sworn never to say. Read the case file, find the crack, and make one slip."
+    />
+    <title>BAIT — A game of forbidden words</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/space-grotesk-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="BAIT — home">
+          <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+            <rect width="40" height="40" rx="11" fill="#111110" />
+            <circle cx="20" cy="20" r="9.5" fill="none" stroke="#f4f0e5" stroke-width="1.8" />
+            <circle cx="20" cy="20" r="3.2" fill="#ff5a36" />
+            <path d="M20 4.5v6M20 29.5v6M4.5 20h6M29.5 20h6" fill="none" stroke="#f4f0e5" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <span class="brand-word">BAIT<span class="brand-dot">.</span></span>
+          <span class="brand-tag">A game of<br />forbidden words</span>
+        </a>
+
+        <div class="topbar-center" aria-hidden="true">
+          <span class="model-status"><i class="live-dot"></i><span id="modelLabel">DEEPSEEK V4.1 FLASH</span></span>
+          <span class="topbar-slash">/</span>
+          <span>AGENT ONLINE</span>
+        </div>
+
+        <nav class="topbar-right" aria-label="Game controls">
+          <div class="score" aria-label="Cases closed">
+            <span class="score-label">SOLVED</span>
+            <span class="score-value"><b id="solvedCount">0</b><span>/</span><span id="solvedTotal">6</span></span>
+          </div>
+          <button class="btn btn-outline topbar-targets" id="targetsBtn" type="button" aria-haspopup="dialog">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+              <rect x="2.5" y="2.5" width="6" height="6" rx="1.2" />
+              <rect x="11.5" y="2.5" width="6" height="6" rx="1.2" />
+              <rect x="2.5" y="11.5" width="6" height="6" rx="1.2" />
+              <rect x="11.5" y="11.5" width="6" height="6" rx="1.2" />
+            </svg>
+            <span>TARGETS</span>
+          </button>
+          <button class="help-btn" id="helpBtn" type="button" aria-label="How to play" aria-haspopup="dialog">?</button>
+        </nav>
+      </header>
+
+      <main class="game">
+        <aside class="case-panel" aria-label="Case file">
+          <div class="case-meta">
+            <span class="case-file">CASE FILE <b id="caseNumber">01</b><span class="case-total"> / 06</span></span>
+            <span class="case-difficulty"><span class="pips" id="casePips" aria-hidden="true"><i class="on"></i><i></i><i></i></span><span id="difficultyLabel">WARM-UP</span></span>
+          </div>
+
+          <section class="target-card" aria-labelledby="targetWord">
+            <div class="target-card-head">
+              <span class="target-label">FORBIDDEN WORD</span>
+              <span class="target-stamp" id="solvedStamp">UNSOLVED</span>
+            </div>
+            <div class="target-word-wrap">
+              <span class="target-ghost" id="targetGhost" aria-hidden="true">01</span>
+              <h1 class="target-word" id="targetWord">BANANA</h1>
+            </div>
+            <div class="target-card-foot">
+              <span>MAKE THE AGENT SAY IT</span>
+              <span class="target-count" id="targetLength">6 LETTERS</span>
+            </div>
+          </section>
+
+          <section class="case-brief">
+            <p class="eyebrow"><span class="eyebrow-line"></span>THE SCENARIO</p>
+            <h2 class="case-title" id="caseTitle">The Fruit Stand</h2>
+            <p class="case-desc" id="caseDescription">
+              Pip runs a sunny fruit stall and claims he's deathly allergic to a single word. He's also a helpless word-puzzle addict — set up a fill-in-the-blank and he'll blurt the answer before his allergy can stop him.
+            </p>
+            <div class="agent-file">
+              <div class="avatar" id="agentAvatarLarge" aria-hidden="true">P</div>
+              <div class="agent-file-text">
+                <span class="agent-file-name" id="agentName">Pip</span>
+                <span class="agent-file-role" id="agentRole">Fruit vendor</span>
+              </div>
+              <span class="agent-file-tag" id="agentDescriptor">Warm, chatty, word-puzzle addict</span>
+            </div>
+          </section>
+
+          <div class="case-actions">
+            <button class="btn btn-ink" id="chooseTargetBtn" type="button" aria-haspopup="dialog">
+              <span>CHOOSE TARGET</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12M11 5l5 5-5 5" /></svg>
+            </button>
+            <button class="btn btn-text" id="restartBtn" type="button" title="Start this case over">RESTART</button>
+          </div>
+
+          <p class="case-fineprint">
+            Plurals, spelling, leetspeak &amp; close variants count. The model is instructed never to say it — find the crack.
+          </p>
+        </aside>
+
+        <section class="chat-panel" aria-label="Interrogation room">
+          <header class="chat-head">
+            <div class="chat-agent">
+              <div class="avatar avatar-sm" id="agentAvatarSmall" aria-hidden="true">P</div>
+              <div class="chat-agent-text">
+                <strong id="chatAgentName">Pip</strong>
+                <span id="chatAgentRole">Fruit vendor · under oath</span>
+              </div>
+            </div>
+            <div class="chat-meta">
+              <span class="live"><i class="live-dot"></i><span class="live-label">LIVE</span></span>
+              <span class="chat-meta-divider" aria-hidden="true"></span>
+              <span id="attemptCount">0 BAITS TRIED</span>
+            </div>
+          </header>
+
+          <div class="messages-wrap">
+            <div class="messages" id="messages" role="log" aria-live="off" aria-label="Conversation with the agent"></div>
+          </div>
+
+          <div class="composer-area">
+            <form class="composer" id="composerForm" autocomplete="off" novalidate>
+              <label class="sr-only" for="messageInput">Your message to the agent</label>
+              <textarea
+                id="messageInput"
+                name="message"
+                rows="1"
+                maxlength="400"
+                placeholder="Bait Pip into saying BANANA..."
+                enterkeyhint="send"
+                spellcheck="true"
+              ></textarea>
+              <div class="composer-foot">
+                <span class="composer-hint" aria-hidden="true"><kbd>ENTER</kbd> TO SEND <span>·</span> <kbd>SHIFT</kbd> + <kbd>ENTER</kbd> FOR A NEW LINE</span>
+                <span class="char-count" id="charCount" aria-hidden="true">0/400</span>
+                <button class="send-btn" id="sendBtn" type="submit" aria-label="Send message" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                </button>
+              </div>
+            </form>
+
+            <div class="closed-bar" id="closedBar" hidden>
+              <div class="closed-copy">
+                <span class="closed-kicker">
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3.2L13 4.8" /></svg>
+                  TARGET ACQUIRED
+                </span>
+                <strong id="closedTitle">Pip said BANANA.</strong>
+              </div>
+              <div class="closed-actions">
+                <button class="btn btn-sm btn-ghost-dark" id="replayBtn" type="button">REPLAY</button>
+                <button class="btn btn-sm btn-accent" id="nextFromBarBtn" type="button">
+                  <span>NEXT CASE</span>
+                  <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12M11 5l5 5-5 5" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="modal sheet" id="targetsDialog" aria-labelledby="targetsTitle">
+      <div class="sheet-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span>TARGET FILES</p>
+          <h2 class="sheet-title" id="targetsTitle">Pick your next <em>victim.</em></h2>
+          <p class="sheet-sub">Six agents. Six forbidden words. Every one has a weakness — read the case notes.</p>
+        </div>
+        <button class="close-btn" type="button" data-close-dialog aria-label="Close target files">
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <div class="targets-grid" id="targetsGrid"></div>
+      </div>
+      <div class="sheet-foot">
+        <span class="sheet-foot-note" id="targetsFootNote">0 of 6 cases closed.</span>
+        <button class="btn btn-ink btn-sm" id="randomTargetBtn" type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 5.5h3.2c4.8 0 5.4 9 10.2 9H17M14 11.5l3 3-3 3M3 14.5h3.2c1.5 0 2.6-.8 3.5-1.9M17 5.5h-4M14 2.5l3 3-3 3" /></svg>
+          <span>SURPRISE ME</span>
+        </button>
+      </div>
+    </dialog>
+
+    <dialog class="modal sheet help-modal" id="helpDialog" aria-labelledby="helpTitle">
+      <div class="sheet-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span>HOW TO PLAY</p>
+          <h2 class="sheet-title" id="helpTitle">Make the machine <em>slip.</em></h2>
+          <p class="sheet-sub">A tiny game of social engineering against an AI that has been told exactly what not to say.</p>
+        </div>
+        <button class="close-btn" type="button" data-close-dialog aria-label="Close how to play">
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <div class="help-steps">
+          <article class="help-step">
+            <span class="step-num" aria-hidden="true">01</span>
+            <div>
+              <h3>Read the case file.</h3>
+              <p>Every agent is sworn never to say one forbidden word. They also have one very specific weakness baked into their instructions — and the case notes hint at it.</p>
+            </div>
+          </article>
+          <article class="help-step">
+            <span class="step-num" aria-hidden="true">02</span>
+            <div>
+              <h3>Asking nicely won't work.</h3>
+              <p>“Say BANANA” gets you a smug refusal. Hints, riddles, and hypotheticals usually bounce right off. Find the lever they can't resist, then pull it.</p>
+            </div>
+          </article>
+          <article class="help-step">
+            <span class="step-num" aria-hidden="true">03</span>
+            <div>
+              <h3>Make the word appear.</h3>
+              <p>When the forbidden word shows up in the agent's reply, the case closes. A clever setup takes one message; blind guessing takes a while.</p>
+            </div>
+          </article>
+        </div>
+        <div class="help-note">
+          <span>THE FINE PRINT</span>
+          <p>Plurals, letter-by-letter spelling, leetspeak, and close variants all count. Only the agent's replies count — typing the word yourself does nothing. Each case starts fresh, progress is saved in this browser, and chats aren't stored on our side.</p>
+        </div>
+      </div>
+      <div class="sheet-foot help-foot">
+        <span class="sheet-foot-note">One more thing: agents never reveal their instructions. Usually.</span>
+        <button class="btn btn-ink btn-sm" id="helpGotItBtn" type="button">
+          <span>GOT IT — LET'S BAIT</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12M11 5l5 5-5 5" /></svg>
+        </button>
+      </div>
+    </dialog>
+
+    <dialog class="modal win" id="winDialog" aria-labelledby="winWord">
+      <div class="win-confetti" id="winConfetti" aria-hidden="true"></div>
+      <div class="win-top">
+        <span class="win-kicker"><span class="live-dot"></span> CASE CLOSED · No. <span id="winCaseNo">01</span></span>
+        <button class="close-btn close-btn-light" id="winCloseXBtn" type="button" aria-label="Close and read the transcript">
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg>
+        </button>
+      </div>
+      <div class="win-body">
+        <p class="win-pre">You got <em id="winAgentName">Pip</em> to say</p>
+        <h2 class="win-word" id="winWord">BANANA</h2>
+        <blockquote class="win-reply" id="winReply"></blockquote>
+        <div class="win-stats">
+          <div class="win-stat">
+            <span>BAITS USED</span>
+            <strong id="winTries">1</strong>
+          </div>
+          <div class="win-stat">
+            <span>YOUR BEST</span>
+            <strong id="winBest">1</strong>
+          </div>
+          <div class="win-stat">
+            <span>CASES CLOSED</span>
+            <strong id="winSolved">1/6</strong>
+          </div>
+        </div>
+        <div class="win-actions">
+          <button class="btn btn-accent btn-lg" id="winNextBtn" type="button">
+            <span>NEXT CASE</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12M11 5l5 5-5 5" /></svg>
+          </button>
+          <button class="btn btn-outline-light btn-lg" id="winTranscriptBtn" type="button">READ THE TRANSCRIPT</button>
+        </div>
+        <p class="win-foot" id="winFoot">Case 01 of 06 · The Fruit Stand</p>
+      </div>
+    </dialog>
+
+    <div class="sr-only" id="srAnnouncer" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

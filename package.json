@@ -1,0 +1,16 @@
+{
+  "name": "bait-the-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A game of forbidden words: bait an AI agent into saying the one word it is sworn never to say.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test",
+    "probe": "node scripts/probe.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
+  }
+}
